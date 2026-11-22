@@ -7,6 +7,7 @@ import { ParallelService } from './parallel.service.js';
 import { SupervisorService } from './supervisor.service.js';
 import { PipelineService } from './pipeline.service.js';
 import { CodeReviewService } from './code-review.service.js';
+import { EmailService } from './email.service.js';
 
 @Controller('langgraph')
 export class LanggraphController {
@@ -19,6 +20,7 @@ export class LanggraphController {
         private readonly supervisorService: SupervisorService,
         private readonly pipelineService: PipelineService,
         private readonly codeReviewService: CodeReviewService,
+        private readonly emailService: EmailService,
     ) {}
     @Post('simple-chat')
     simpleChat(@Body() body: { message: string }) {
@@ -59,5 +61,25 @@ export class LanggraphController {
     @Post('create-content')
     createContent(@Body() body: { topic: string }) {
         return this.pipelineService.createContent(body.topic);
+    }
+    @Post('send-email')
+    sendEmail(@Body() body: { emailRequest: string, threadId: string }) {
+        return this.emailService.sendEmail(body.emailRequest, body.threadId);
+    }
+    @Post('email/approve/:threadId')
+    approveEmail(@Param('threadId') threadId: string) {
+        return this.emailService.approveEmail(threadId);
+    }
+    @Post('email/reject/:threadId')
+    rejectEmail(@Param('threadId') threadId: string) {
+        return this.emailService.rejectEmail(threadId);
+    }
+    @Get('email/status/:threadId')
+    getEmailStatus(@Param('threadId') threadId: string) {
+        return this.emailService.getEmailStatus(threadId);
+    }
+    @Post('email/modify/:threadId')
+    modifyEmail(@Param('threadId') threadId: string, @Body() body: { feedback: string }) {
+        return this.emailService.modifyEmail(threadId, body.feedback);
     }
 }

@@ -8,6 +8,7 @@ import { ParallelService } from './parallel.service.js';
 import { SupervisorService } from './supervisor.service.js';
 import { PipelineService } from './pipeline.service.js';
 import { CodeReviewService } from './code-review.service.js';
+import { EmailService } from './email.service.js';
 
 @Module({
   controllers: [LanggraphController],
@@ -20,6 +21,7 @@ import { CodeReviewService } from './code-review.service.js';
     SupervisorService,
     PipelineService,
     CodeReviewService,
+    EmailService,
   ],
 })
 export class LanggraphModule {}
