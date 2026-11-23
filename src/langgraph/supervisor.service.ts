@@ -1,7 +1,7 @@
 // src/langgraph/supervisor.service.ts
 
 import { Injectable, OnModuleInit } from '@nestjs/common'
-import { ChatOpenAI } from '@langchain/openai'
+import { ChatOllama } from '@langchain/ollama'
 import {
   StateGraph, START, END, MessagesAnnotation, Annotation,
 } from '@langchain/langgraph'
@@ -22,11 +22,12 @@ const SupervisorState = Annotation.Root({
     private graph: any
 
     onModuleInit() {
-      const llm = new ChatOpenAI({
-        model:         config.langGraph.model,
-        apiKey:        config.langGraph.apiKey,
-        configuration: { baseURL: config.langGraph.baseURL },
-        temperature:   0,
+      const llm = new ChatOllama({
+        model:         config.ollama.chatModel,
+        baseUrl: config.ollama.baseUrl,
+        temperature:  config.ollama.temperature,
+        think: false,
+        numPredict: 512
       })
 
       // Supervisor 节点：LLM 决定下一步调哪个 Agent
@@ -82,7 +83,7 @@ const SupervisorState = Annotation.Root({
           ])
           console.log('worker', name, res.content)
           return {
-            messages:        [new AIMessage(`[${name}] ${res.content}`)],
+            messages:        [new AIMessage(`[${name}] ${res.content}`)], // Worker 的输出记录到消息历史
             completedAgents: [name],
           }
         }
@@ -109,17 +110,20 @@ const SupervisorState = Annotation.Root({
   async supervisorAgent(userInput: string) {
     const result = await this.graph.invoke(
       { messages: [new HumanMessage(userInput)] },
-      { recursionLimit: 30 }
+      { recursionLimit: 30 } // 递归调用次数限制，防止无限循环
     )
     console.log('result', result)
     const messages  = result.messages as AIMessage[]
+    // 过滤出 Agent 输出，其他消息如系统提示、用户输入等不输出，与node节点输入[]格式一致
+    // 例如：[researcher] 收集到的信息：...
     const agentLog  = messages
       .filter(m => typeof m.content === 'string' && (m.content as string).startsWith('['))
       .map(m => m.content as string)
 
+    // 提取 writer Agent 的输出
     const writerOutputs = agentLog.filter(l => l.startsWith('[writer]'))
     const finalReport   = writerOutputs.length
-      ? writerOutputs.at(-1)!.replace('[writer] ', '')
+      ? writerOutputs.at(-1)!.replace('[writer] ', '') // ! 确保 writerOutputs 不为空
       : agentLog.at(-1) ?? '无输出'
 
     return {

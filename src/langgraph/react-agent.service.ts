@@ -105,8 +105,8 @@ export class ReactAgentService implements OnModuleInit {
         const res = await this.graph.invoke(
             {messages: new HumanMessage(message)},
             {
-                configurable: { thread_id: threadId },
-                recursiveLimit: 10
+                configurable: { thread_id: threadId }, // 区分不同会话
+                recursiveLimit: 10 // 最多调用10次模型，防止死循环（递归限制）
             }
         )
         return res.messages.at(-1).content

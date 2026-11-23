@@ -80,6 +80,7 @@ async memoryChat(threadId: string, message: string): Promise<string> {
     { messages: [new HumanMessage(message)] },
     { configurable: { thread_id: threadId } },   // thread_id 区分不同会话
   )
+  console.log('memorychat-res', result)
   return result.messages.at(-1).content as string
 }
 
@@ -88,6 +89,7 @@ async getHistory(threadId: string) {
   const state = await this.memoryGraph.getState({
     configurable: { thread_id: threadId },
   })
+  console.log('history', state)
   return (state.values.messages ?? []).map((m: any, i: number) => ({
     index: i,
     role:    m._getType?.() === 'human' ? 'user' : 'assistant',
