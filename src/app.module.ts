@@ -15,6 +15,7 @@ import { RagModule } from './rag/rag.module.js';
 import { FunctionCallingModule } from './function-calling/function-calling.module.js';
 import { RagDbModule } from './rag-db/rag-db.module.js';
 import { LanggraphModule } from './langgraph/langgraph.module.js';
+import { TechSearcherModule } from './langgraph/tech-researcher/tech-researcher.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -39,6 +40,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     FunctionCallingModule,
     RagDbModule,
     LanggraphModule,
+    TechSearcherModule,
   ],
   controllers: [AppController],
   providers: [AppService, PostService],
