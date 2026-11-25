@@ -24,6 +24,8 @@ COPY prisma7.config.ts ./
 # 复制所有源代码
 COPY . .
 
+# 注入 Prisma 镜像环境变量
+ENV PRISMA_ENGINES_MIRROR=https://cdn.npmmirror.com/binaries/prisma
 # 生成 Prisma Client
 # 根据 schema.prisma 生成到 src/generated/prisma/
 RUN npx prisma generate
