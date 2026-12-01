@@ -22,6 +22,7 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+      - ./dist:/usr/share/nginx/html:ro  # <--- 新增：把宿主机的 dist 挂载进容器 （前端根目录下 dist 文件夹映射到 Nginx 容器内部）
     networks:
       - app-network
     # 健康检查：确认 PostgreSQL 真正可以接受连接后，NestJS 才启动
